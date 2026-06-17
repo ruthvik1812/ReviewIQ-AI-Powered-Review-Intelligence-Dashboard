@@ -1,0 +1,4181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ReviewIQ - AI-Powered Review Intelligence Dashboard. Monitor customer sentiment, analyze reputation score, and generate automated AI replies.">
+  <title>ReviewIQ - AI-Powered Review Intelligence Dashboard</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ----------------------------------------------------
+       1. DESIGN SYSTEM & ROOT VARIABLES
+       ---------------------------------------------------- */
+    :root, [data-theme="indigo"] {
+      /* Colors */
+      --bg-base: #080b11;
+      --bg-surface: rgba(16, 22, 35, 0.65);
+      --bg-surface-elevated: rgba(22, 30, 49, 0.85);
+      --bg-sidebar: rgba(10, 14, 23, 0.95);
+      --border-color: rgba(255, 255, 255, 0.06);
+      
+      --accent-primary: #3b82f6;
+      --accent-primary-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.15);
+      --border-hover: rgba(59, 130, 246, 0.35);
+      --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
+      --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      
+      --color-success: #10b981;
+      --color-success-bg: rgba(16, 185, 129, 0.1);
+      --color-warning: #f59e0b;
+      --color-warning-bg: rgba(245, 158, 11, 0.1);
+      --color-danger: #ef4444;
+      --color-danger-bg: rgba(239, 68, 68, 0.1);
+      
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      
+      /* Typography */
+      --font-family-title: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-family-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      
+      /* Layout & Spacing */
+      --sidebar-width: 260px;
+      --sidebar-collapsed-width: 76px;
+      --header-height: 70px;
+      
+      /* Transitions */
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Glassmorphic Shadow */
+      --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="emerald"] {
+      --accent-primary: #10b981;
+      --accent-primary-hover: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+      --border-hover: rgba(16, 185, 129, 0.35);
+      --shadow-glow: 0 0 20px rgba(16, 185, 129, 0.15);
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    }
+
+    [data-theme="crimson"] {
+      --accent-primary: #ec4899;
+      --accent-primary-hover: #db2777;
+      --accent-glow: rgba(236, 72, 153, 0.15);
+      --border-hover: rgba(236, 72, 153, 0.35);
+      --shadow-glow: 0 0 20px rgba(236, 72, 153, 0.15);
+      --accent-gradient: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+    }
+
+    [data-theme="amber"] {
+      --accent-primary: #f59e0b;
+      --accent-primary-hover: #d97706;
+      --accent-glow: rgba(245, 158, 11, 0.15);
+      --border-hover: rgba(245, 158, 11, 0.35);
+      --shadow-glow: 0 0 20px rgba(245, 158, 11, 0.15);
+      --accent-gradient: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    }
+
+    /* ----------------------------------------------------
+       2. BASE STYLES & RESET
+       ---------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    }
+
+    /* Custom Scrollbar for Webkit */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-family-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glows */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -10%;
+      right: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+      transition: background var(--transition-normal);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -10%;
+      left: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ----------------------------------------------------
+       3. GLASSMORPHISM & UTILITIES
+       ---------------------------------------------------- */
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-glass);
+      transition: border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-normal);
+    }
+    .glass-panel:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-glass), var(--shadow-glow);
+    }
+
+    .flex-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge.success {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+    }
+    .badge.warning {
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+    }
+    .badge.danger {
+      background: var(--color-danger-bg);
+      color: var(--color-danger);
+    }
+    .badge.info {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--accent-primary);
+    }
+
+    /* SPA Views */
+    .dashboard-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity var(--transition-normal), transform var(--transition-normal);
+    }
+    .dashboard-view.active-view {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Settings UI components */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .theme-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .theme-option {
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all var(--transition-normal);
+      background: rgba(255, 255, 255, 0.01);
+    }
+    .theme-option:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .theme-option.active-theme {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+    .theme-swatch {
+      display: flex;
+      gap: 4px;
+    }
+    .swatch-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+    .settings-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+    .settings-input:focus {
+      border-color: var(--accent-primary);
+    }
+    .settings-form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .settings-form-row label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* API Keys Table */
+    .api-keys-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 12px;
+    }
+    .api-keys-table th {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .api-keys-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* SVG fallback styling */
+    .svg-fallback-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ----------------------------------------------------
+       4. APPLICATION LAYOUT
+       ---------------------------------------------------- */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1000;
+      transition: width var(--transition-normal), transform var(--transition-normal);
+    }
+
+    .brand-section {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, #a855f7 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-family: var(--font-family-title);
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+    }
+    .brand-info h1 {
+      font-family: var(--font-family-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(to right, #ffffff, #9ca3af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-info p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    .nav-item i {
+      width: 18px;
+      height: 18px;
+    }
+    .nav-item:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .nav-item.active {
+      color: var(--text-primary);
+      background: var(--accent-glow);
+      border-left: 3px solid var(--accent-primary);
+      padding-left: 13px; /* Keep total padding aligned */
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .simulate-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, rgba(59, 130, 246, 0.6) 100%);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .simulate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0; /* Prevents layout breakouts */
+      transition: margin-left var(--transition-normal);
+    }
+
+    /* Header Section */
+    .top-header {
+      height: var(--header-height);
+      background: rgba(8, 11, 17, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+    }
+    .header-left h2 {
+      font-family: var(--font-family-title);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .header-left p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .search-container {
+      position: relative;
+      width: 240px;
+    }
+    .search-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px 8px 36px;
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition-fast), width var(--transition-normal);
+    }
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      width: 280px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+    }
+
+    .header-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    .header-action-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .header-action-btn .badge-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-danger);
+      border-radius: 50%;
+      border: 2px solid var(--bg-base);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 16px;
+      border-left: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+      color: white;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .user-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .user-role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Hamburger Trigger */
+    .menu-toggle {
+      display: none;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      margin-right: 12px;
+    }
+
+    /* ----------------------------------------------------
+       5. DASHBOARD LAYOUT & SECTIONS
+       ---------------------------------------------------- */
+    .dashboard-content {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Grid Layout Framework */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .kpi-card {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .kpi-icon-wrapper {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-color);
+    }
+    .kpi-card:hover .kpi-icon-wrapper {
+      background: var(--accent-glow);
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+    .kpi-value {
+      font-family: var(--font-family-title);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .kpi-trend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+    .kpi-trend.positive { color: var(--color-success); }
+    .kpi-trend.negative { color: var(--color-danger); }
+    
+    /* Reputation Health Score & Distribution Widgets */
+    .reputation-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 380px;
+    }
+    .card-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .card-title-bar h3 {
+      font-family: var(--font-family-title);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .card-title-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .reputation-main {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    
+    /* Radial Gauge Circle */
+    .radial-gauge-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+    .radial-gauge-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+    .radial-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.03);
+      stroke-width: 10;
+    }
+    .radial-bar {
+      fill: none;
+      stroke: url(#gaugeGradient);
+      stroke-width: 10;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 22; /* 94% of 377 */
+      stroke-linecap: round;
+      transition: stroke-dashoffset var(--transition-normal);
+    }
+    .radial-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .radial-score {
+      font-family: var(--font-family-title);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .radial-max {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .reputation-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+    .stat-label { color: var(--text-secondary); }
+    .stat-value { font-weight: 600; color: var(--text-primary); }
+
+    /* Source Distribution Mini Widget */
+    .source-breakdown {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .source-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+    .source-name-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .source-logo {
+      width: 18px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+    .source-bar-wrapper {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 3px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+    .source-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width var(--transition-normal);
+    }
+
+    /* Rating Distribution Widget */
+    .rating-distribution {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .distribution-row {
+      display: flex;
+      align-items: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .distribution-stars {
+      width: 50px;
+      color: var(--color-warning);
+      font-weight: 600;
+    }
+    .distribution-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 4px;
+      margin: 0 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .distribution-bar-fill {
+      height: 100%;
+      background: var(--color-warning);
+      border-radius: 4px;
+      transition: width var(--transition-normal);
+    }
+    .distribution-percent {
+      width: 32px;
+      text-align: right;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* AI Executive Summary Card */
+    .ai-summary-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 380px;
+      position: relative;
+    }
+    .ai-sparkle-bg {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 4rem;
+      opacity: 0.02;
+      pointer-events: none;
+      color: var(--accent-primary);
+    }
+    .ai-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 4px;
+    }
+    .ai-item {
+      display: flex;
+      gap: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+    .ai-bullet {
+      color: var(--accent-primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .ai-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .regenerate-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+    }
+    .regenerate-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Skeleton Loading State for AI */
+    .skeleton {
+      animation: skeleton-loading 1.5s infinite linear;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 37%, rgba(255, 255, 255, 0.04) 63%);
+      background-size: 400% 100%;
+      border-radius: 4px;
+    }
+    .skeleton-line {
+      height: 14px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+    .skeleton-line:last-child {
+      width: 60%;
+    }
+    @keyframes skeleton-loading {
+      0% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Action Center */
+    .action-center-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 24px;
+    }
+    .action-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      transition: all var(--transition-fast);
+    }
+    .action-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .action-details {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .action-text {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .action-subtext {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .action-btn {
+      padding: 6px 12px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: var(--accent-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .action-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    /* Charts Layout */
+    .chart-container-inner {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+    .doughnut-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+    }
+    .doughnut-legend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .legend-bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Smart Filters & Reviews Table */
+    .filters-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      align-items: center;
+    }
+    .filter-select {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+    }
+    .filter-select:focus {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+    .filter-select option {
+      background: var(--bg-base);
+      color: var(--text-primary);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      width: 100%;
+    }
+    .reviews-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    .reviews-table th {
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.01);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-family: var(--font-family-title);
+    }
+    .reviews-table td {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+      color: var(--text-primary);
+      transition: background-color var(--transition-fast);
+    }
+    .reviews-table tr:hover td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .reviews-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-customer-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      font-weight: 600;
+      font-size: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+    .review-text-column {
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-secondary);
+    }
+    .review-text-column.expanded {
+      white-space: normal;
+      overflow: visible;
+    }
+    .review-stars {
+      color: var(--color-warning);
+      font-size: 0.75rem;
+    }
+
+    .table-actions-cell {
+      display: flex;
+      gap: 8px;
+    }
+    .table-action-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--transition-fast);
+    }
+    .table-action-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .table-action-btn.reply-action {
+      background: var(--accent-glow);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+    .table-action-btn.reply-action:hover {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+    .empty-state i {
+      width: 48px;
+      height: 48px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Team Performance Widget */
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .team-member {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .member-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .member-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .member-info h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .member-info p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .member-metrics {
+      text-align: right;
+    }
+    .member-stat {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .member-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Activity Feed Widget */
+    .activity-feed-timeline {
+      position: relative;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .activity-feed-timeline::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .activity-item {
+      position: relative;
+    }
+    .activity-dot {
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      border: 2px solid var(--bg-base);
+    }
+    .activity-dot.success { background: var(--color-success); }
+    .activity-dot.warning { background: var(--color-warning); }
+    .activity-dot.info { background: var(--accent-primary); }
+    .activity-dot.danger { background: var(--color-danger); }
+
+    .activity-details-text {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+    .activity-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ----------------------------------------------------
+       6. DROPDOWNS & MODALS (INTERACTIVE LAYERS)
+       ---------------------------------------------------- */
+    /* Notification Dropdown Drawer */
+    .notification-dropdown {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 320px;
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color-hover);
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      z-index: 1001;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all var(--transition-normal);
+    }
+    .notification-dropdown.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .dropdown-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dropdown-header h4 {
+      font-family: var(--font-family-title);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .dropdown-header .clear-all {
+      font-size: 0.75rem;
+      color: var(--accent-primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .dropdown-list {
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .dropdown-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      transition: background var(--transition-fast);
+      position: relative;
+    }
+    .dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+    .dropdown-item.unread::before {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+    }
+    .dropdown-item-content p {
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      padding-right: 12px; /* Space for unread dot */
+    }
+    .dropdown-item-content span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(5, 7, 12, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-normal);
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color-hover);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      width: 100%;
+      max-width: 580px;
+      border-radius: 12px;
+      overflow: hidden;
+      transform: scale(0.95);
+      transition: transform var(--transition-normal);
+    }
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 {
+      font-family: var(--font-family-title);
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .close-modal-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .close-modal-btn:hover { color: var(--text-primary); }
+    
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .modal-section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    
+    .review-preview-block {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .preview-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .preview-content {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .ai-draft-assistant {
+      border: 1px dashed rgba(59, 130, 246, 0.3);
+      background: rgba(59, 130, 246, 0.02);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ai-assistant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ai-assistant-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #60a5fa;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .ai-assistant-title i {
+      width: 16px;
+      height: 16px;
+    }
+    .ai-draft-textarea {
+      width: 100%;
+      height: 120px;
+      background: rgba(5, 7, 12, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-family-body);
+      font-size: 0.85rem;
+      padding: 12px;
+      outline: none;
+      resize: none;
+      transition: border-color var(--transition-fast);
+      line-height: 1.45;
+    }
+    .ai-draft-textarea:focus {
+      border-color: var(--accent-primary);
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+    }
+    .btn-primary {
+      background: var(--accent-primary);
+      border: none;
+      color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color-hover);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-left: 4px solid var(--accent-primary);
+      padding: 16px 20px;
+      border-radius: 8px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 300px;
+      transform: translateX(120%);
+      transition: transform var(--transition-normal);
+      pointer-events: all;
+    }
+    .toast.active {
+      transform: translateX(0);
+    }
+    .toast.success { border-left-color: var(--color-success); }
+    .toast.warning { border-left-color: var(--color-warning); }
+    .toast.danger { border-left-color: var(--color-danger); }
+    
+    .toast-icon {
+      flex-shrink: 0;
+    }
+    .toast-body {
+      flex: 1;
+    }
+    .toast-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .toast-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ----------------------------------------------------
+       7. RESPONSIVENESS & MEDIA QUERIES
+       ---------------------------------------------------- */
+    
+    /* Small height viewport fixes for fixed sidebar */
+    @media (max-height: 680px) {
+      .sidebar {
+        overflow-y: auto;
+      }
+      .sidebar-footer {
+        position: relative;
+        margin-top: auto;
+      }
+    }
+
+    /* Tablet View (768px to 1024px) */
+    @media (max-width: 1024px) {
+      :root {
+        --sidebar-width: var(--sidebar-collapsed-width);
+      }
+      .brand-info, .sidebar-footer span, .nav-item span {
+        display: none;
+      }
+      .brand-section {
+        justify-content: center;
+        padding: 20px 0;
+      }
+      .nav-menu {
+        padding: 16px 8px;
+      }
+      .nav-item {
+        justify-content: center;
+        padding: 12px;
+        border-left: none !important;
+      }
+      .nav-item.active {
+        background: var(--accent-glow);
+        border-radius: 8px;
+      }
+      .sidebar-footer {
+        padding: 12px 8px;
+      }
+      .simulate-btn {
+        padding: 10px 0;
+      }
+      .simulate-btn span {
+        display: none;
+      }
+      
+      .main-wrapper {
+        margin-left: var(--sidebar-collapsed-width);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .col-8, .col-4 {
+        grid-column: span 12;
+      }
+      .col-6 {
+        grid-column: span 12;
+      }
+      .reputation-main {
+        flex-direction: row;
+        justify-content: space-around;
+      }
+    }
+
+    /* Mobile View (less than 768px) */
+    @media (max-width: 768px) {
+      :root {
+        --sidebar-width: 260px;
+      }
+      .menu-toggle {
+        display: block !important;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      /* Close button is only visible in drawer when open on mobile */
+      .close-sidebar-btn {
+        display: flex !important;
+      }
+      /* When drawer open on mobile, show labels */
+      .sidebar.mobile-open .brand-info, 
+      .sidebar.mobile-open .sidebar-footer span, 
+      .sidebar.mobile-open .nav-item span {
+        display: inline;
+      }
+      .sidebar.mobile-open .brand-section {
+        justify-content: flex-start;
+        padding: 24px;
+      }
+      .sidebar.mobile-open .nav-item {
+        justify-content: flex-start;
+        padding: 12px 16px;
+      }
+      .sidebar.mobile-open .simulate-btn span {
+        display: inline;
+      }
+      
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .top-header {
+        padding: 0 16px;
+      }
+      .header-welcome-text {
+        display: none !important; /* Hide long welcome subtitle to save space */
+      }
+      .search-container {
+        display: none; /* Hide top search in mobile to save space */
+      }
+      .dashboard-content {
+        padding: 16px;
+        gap: 16px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .dashboard-grid {
+        gap: 16px;
+      }
+      .reputation-main {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+      .doughnut-wrapper {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .filters-bar {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-select {
+        width: 100%;
+      }
+      .reviews-table th, .reviews-table td {
+        padding: 12px 16px;
+      }
+      .table-container {
+        -webkit-overflow-scrolling: touch;
+      }
+      .settings-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- ----------------------------------------------------
+         SIDEBAR NAVIGATION
+         ---------------------------------------------------- -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-section" style="position: relative;">
+        <div class="brand-logo">R</div>
+        <div class="brand-info">
+          <h1>ReviewIQ</h1>
+          <p>AI Review Intelligence</p>
+        </div>
+        <button class="close-sidebar-btn" id="sidebarCloseBtn" style="display: none; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-secondary); cursor: pointer;">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      
+      <nav class="nav-menu">
+        <div class="nav-item active" data-nav="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </div>
+        <div class="nav-item" data-nav="reviews">
+          <i data-lucide="message-square"></i>
+          <span>Reviews</span>
+        </div>
+        <div class="nav-item" data-nav="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </div>
+        <div class="nav-item" data-nav="ai-insights">
+          <i data-lucide="sparkles"></i>
+          <span>AI Insights</span>
+        </div>
+        <div class="nav-item" data-nav="reputation">
+          <i data-lucide="award"></i>
+          <span>Reputation</span>
+        </div>
+        <div class="nav-item" data-nav="customers">
+          <i data-lucide="users"></i>
+          <span>Customers</span>
+        </div>
+        <div class="nav-item" data-nav="team">
+          <i data-lucide="users-2"></i>
+          <span>Team</span>
+        </div>
+        <div class="nav-item" data-nav="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </div>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button class="simulate-btn" id="simulateNewReviewBtn">
+          <i data-lucide="plus-circle"></i>
+          <span>Simulate Review</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ----------------------------------------------------
+         MAIN WRAPPER
+         ---------------------------------------------------- -->
+    <div class="main-wrapper">
+      
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-left" style="display: flex; flex-direction: row; align-items: center; gap: 12px;">
+          <button class="menu-toggle" id="menuToggle" style="margin-right: 0;">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="header-title-container">
+            <h2 id="headerTitle">Dashboard Overview</h2>
+            <p id="headerWelcome" class="header-welcome-text">Welcome back, Ruthvik 👋 &bull; Reputation health score up 8.4% this week</p>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- Search Bar -->
+          <div class="search-container">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="globalSearch" class="search-input" placeholder="Search reviews, metrics...">
+          </div>
+          
+          <!-- Help Button -->
+          <button class="header-action-btn flex-center">
+            <i data-lucide="help-circle" style="width: 18px; height: 18px;"></i>
+          </button>
+          
+          <!-- Notifications Center -->
+          <div style="position: relative;">
+            <button class="header-action-btn flex-center" id="notificationBtn">
+              <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+              <span class="badge-dot" id="notificationBadge"></span>
+            </button>
+            
+            <!-- Notification Dropdown -->
+            <div class="notification-dropdown" id="notificationDropdown">
+              <div class="dropdown-header">
+                <h4>Notifications</h4>
+                <a class="clear-all" id="clearAllNotifications">Mark all read</a>
+              </div>
+              <div class="dropdown-list" id="notificationList">
+                <!-- Injected Dynamically -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- User Profile -->
+          <div class="user-profile">
+            <div class="avatar flex-center">R</div>
+            <div class="user-info">
+              <span class="user-name">Ruthvik</span>
+              <span class="user-role">Administrator</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ----------------------------------------------------
+           DASHBOARD CONTAINER
+           ---------------------------------------------------- -->
+      <main class="dashboard-content">
+        
+        <!-- ==================== 1. VIEW: OVERVIEW ==================== -->
+        <div id="view-overview" class="dashboard-view active-view">
+          <!-- KPI Row -->
+          <section class="kpi-grid" style="margin-bottom: 24px;">
+            <!-- KPI 1 -->
+            <div class="glass-panel kpi-card">
+              <div class="kpi-header">
+                <span>Total Reviews</span>
+                <div class="kpi-icon-wrapper flex-center">
+                  <i data-lucide="message-square" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTotalReviews">12,847</div>
+              <div class="kpi-trend positive">
+                <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i>
+                <span>+12.5% compared to last month</span>
+              </div>
+            </div>
+            
+            <!-- KPI 2 -->
+            <div class="glass-panel kpi-card">
+              <div class="kpi-header">
+                <span>Average Rating</span>
+                <div class="kpi-icon-wrapper flex-center">
+                  <i data-lucide="star" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiAvgRating">4.6★</div>
+              <div class="kpi-trend positive">
+                <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i>
+                <span>+4.1% compared to last month</span>
+              </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="glass-panel kpi-card">
+              <div class="kpi-header">
+                <span>Positive Sentiment</span>
+                <div class="kpi-icon-wrapper flex-center">
+                  <i data-lucide="smile" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiPositiveSentiment">82%</div>
+              <div class="kpi-trend positive">
+                <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i>
+                <span>+8.2% compared to last month</span>
+              </div>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="glass-panel kpi-card">
+              <div class="kpi-header">
+                <span>Critical Reviews</span>
+                <div class="kpi-icon-wrapper flex-center">
+                  <i data-lucide="alert-triangle" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiCriticalReviews">143</div>
+              <div class="kpi-trend negative">
+                <i data-lucide="trending-down" style="width: 14px; height: 14px;"></i>
+                <span>-10.3% compared to last month</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid: Reputation Health & AI executive Summary -->
+          <section class="dashboard-grid" style="margin-bottom: 24px;">
+            <!-- Reputation Health Score Widget -->
+            <div class="glass-panel reputation-card col-8">
+              <div class="card-title-bar">
+                <h3>Reputation Health Score</h3>
+                <div class="card-title-actions">
+                  <span class="badge success">Excellent</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="reputation-main">
+                  <!-- Radial Gauge Circle -->
+                  <div class="radial-gauge-container">
+                    <svg class="radial-gauge-svg">
+                      <defs>
+                        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#3b82f6" />
+                          <stop offset="100%" stop-color="#10b981" />
+                        </linearGradient>
+                      </defs>
+                      <circle class="radial-bg" cx="70" cy="70" r="60" />
+                      <circle class="radial-bar" cx="70" cy="70" r="60" id="radialProgress" />
+                    </svg>
+                    <div class="radial-text">
+                      <div class="radial-score" id="reputationScoreVal">94</div>
+                      <div class="radial-max">/100</div>
+                    </div>
+                  </div>
+
+                  <!-- Metrics breakdown -->
+                  <div class="reputation-stats">
+                    <div class="stat-row">
+                      <span class="stat-label">Response Rate</span>
+                      <span class="stat-value" id="repResponseRate">97.8%</span>
+                    </div>
+                    <div class="stat-row">
+                      <span class="stat-label">Average Response SLA</span>
+                      <span class="stat-value" id="repResponseSla">18 mins</span>
+                    </div>
+                    <div class="stat-row">
+                      <span class="stat-label">Brand Net Promoter Score</span>
+                      <span class="stat-value" id="repNps">NPS +68</span>
+                    </div>
+                    <div class="stat-row">
+                      <span class="stat-label">Sentiment Quality Index</span>
+                      <span class="stat-value" id="repSqi">9.1/10</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Source Breakdown -->
+                <div class="source-breakdown">
+                  <div class="source-item">
+                    <div class="source-name-logo">
+                      <div class="source-logo flex-center" style="background: rgba(66, 133, 244, 0.1); color: #4285f4;">G</div>
+                      <span>Google Reviews</span>
+                    </div>
+                    <div class="source-bar-wrapper">
+                      <div class="source-bar" style="width: 55%; background-color: #4285f4;" id="sourceGoogleBar"></div>
+                    </div>
+                    <span id="sourceGoogleCount">6,842 (4.7★)</span>
+                  </div>
+                  <div class="source-item">
+                    <div class="source-name-logo">
+                      <div class="source-logo flex-center" style="background: rgba(0, 182, 122, 0.1); color: #00b67a;">T</div>
+                      <span>Trustpilot</span>
+                    </div>
+                    <div class="source-bar-wrapper">
+                      <div class="source-bar" style="width: 30%; background-color: #00b67a;" id="sourceTrustpilotBar"></div>
+                    </div>
+                    <span id="sourceTrustpilotCount">3,954 (4.5★)</span>
+                  </div>
+                  <div class="source-item">
+                    <div class="source-name-logo">
+                      <div class="source-logo flex-center" style="background: rgba(255, 255, 255, 0.1); color: #fff;">A</div>
+                      <span>App Store</span>
+                    </div>
+                    <div class="source-bar-wrapper">
+                      <div class="source-bar" style="width: 15%; background-color: #a3a3a3;" id="sourceAppStoreBar"></div>
+                    </div>
+                    <span id="sourceAppStoreCount">2,051 (4.6★)</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- AI Executive Summary Card -->
+            <div class="glass-panel ai-summary-card col-4">
+              <div class="card-title-bar">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="sparkles" style="color: #60a5fa; width: 18px; height: 18px;"></i>
+                  <h3>AI Executive Summary</h3>
+                </div>
+              </div>
+              <div class="card-body">
+                <i data-lucide="sparkles" class="ai-sparkle-bg"></i>
+                
+                <!-- Loader and content containers -->
+                <div id="aiSummaryLoader" style="display: none;">
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line"></div>
+                  <div class="skeleton skeleton-line"></div>
+                </div>
+
+                <div id="aiSummaryContent">
+                  <ul class="ai-list" id="aiInsightsList">
+                    <li class="ai-item">
+                      <i data-lucide="arrow-up-right" class="ai-bullet"></i>
+                      <span>Customer sentiment improved significantly during the last 30 days, primarily driven by the V2.4 UI upgrade release.</span>
+                    </li>
+                    <li class="ai-item">
+                      <i data-lucide="arrow-down-right" class="ai-bullet" style="color: var(--color-danger);"></i>
+                      <span>Most negative feedback is associated with delivery delays and refund processing times in the European region.</span>
+                    </li>
+                    <li class="ai-item">
+                      <i data-lucide="arrow-up-right" class="ai-bullet"></i>
+                      <span>Customer support satisfaction increased by 17% following the implementation of our new automated triage tool.</span>
+                    </li>
+                    <li class="ai-item">
+                      <i data-lucide="check-circle" class="ai-bullet" style="color: var(--color-success);"></i>
+                      <span>Product quality mentions remain consistently positive across all review channels.</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="ai-meta">
+                  <span id="aiTimestamp">Last generated: Just now</span>
+                  <button class="regenerate-btn" id="regenerateAiBtn">
+                    <i data-lucide="rotate-cw" style="width: 12px; height: 12px;" id="regenerateSpinner"></i>
+                    <span>Regenerate</span>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid: Charts side by side -->
+          <section class="dashboard-grid" style="margin-bottom: 24px;">
+            <!-- Sentiment Doughnut -->
+            <div class="glass-panel col-6">
+              <div class="card-title-bar">
+                <h3>Customer Sentiment Analysis</h3>
+                <span class="badge info">Realtime</span>
+              </div>
+              <div class="card-body">
+                <div class="doughnut-wrapper">
+                  <div class="chart-container-inner" style="max-width: 180px; height: 180px;">
+                    <canvas id="sentimentChart"></canvas>
+                  </div>
+                  <div class="doughnut-legend-container" id="sentimentLegend">
+                    <!-- Injected by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Review Volume Line Chart -->
+            <div class="glass-panel col-6">
+              <div class="card-title-bar">
+                <h3>Review Volume Trends</h3>
+                <span class="badge info" style="background: rgba(139, 92, 246, 0.1); color: #a78bfa;">Monthly</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container-inner">
+                  <canvas id="volumeChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid: Action Center & Rating Distribution -->
+          <section class="dashboard-grid" style="margin-bottom: 24px;">
+            <!-- Action Center -->
+            <div class="glass-panel col-8 action-center-card">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;">Action Center</h3>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">Prioritized AI-suggested operations to maintain reputation health.</p>
+              
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge danger">High Priority</span>
+                  <div>
+                    <div class="action-text">32 new reviews mention refund delays</div>
+                    <div class="action-subtext">Recommend coordination with Billing ops desk.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('refund-investigation')">Resolve</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge warning">Medium Priority</span>
+                  <div>
+                    <div class="action-text">Response rate decreased by 8%</div>
+                    <div class="action-subtext">SLA breach threshold warned on Google Reviews.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('sla-adjustment')">Analyze</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge success">Opportunity</span>
+                  <div>
+                    <div class="action-text">15 customers praised support quality</div>
+                    <div class="action-subtext">Highlight testimonials for marketing promotion.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('promote-testimonials')">Promote</button>
+              </div>
+            </div>
+
+            <!-- Rating Distribution -->
+            <div class="glass-panel col-4" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">Rating Distribution</h3>
+              <div class="rating-distribution" id="ratingDistributionWidget">
+                <!-- Injected dynamically by JS -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid: Team & Activity Feed Row -->
+          <section class="dashboard-grid">
+            <!-- Team performance -->
+            <div class="glass-panel col-6" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 20px;">Team Performance</h3>
+              <div class="team-list">
+                
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">SC</div>
+                    <div class="member-info">
+                      <h4>Sophia Chen</h4>
+                      <p>Senior CS Representative</p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">14 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">98%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">MV</div>
+                    <div class="member-info">
+                      <h4>Marcus Vance</h4>
+                      <p>Support Specialist</p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">19 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">94%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">LN</div>
+                    <div class="member-info">
+                      <h4>Liam Neeson</h4>
+                      <p>Junior Support Officer</p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">28 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">91%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="glass-panel col-6" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 20px;">Activity Feed</h3>
+              <div class="activity-feed-timeline" id="activityTimeline">
+                <!-- Injected Dynamically by JS -->
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 2. VIEW: REVIEWS ==================== -->
+        <div id="view-reviews" class="dashboard-view">
+          <section class="glass-panel col-12" style="width: 100%;">
+            <div class="card-title-bar" style="border-bottom: none; padding-bottom: 0;">
+              <h3>Customer Reviews Explorer</h3>
+              <div class="card-title-actions">
+                <span class="badge success" id="tableFilterCount">Showing all reviews</span>
+              </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="filters-bar">
+              <!-- Search Inside Reviews -->
+              <input type="text" id="tableSearch" class="filter-select" placeholder="Search customer or review..." style="flex: 1; min-width: 200px;">
+              
+              <!-- Rating Filter -->
+              <select id="filterRating" class="filter-select">
+                <option value="all">All Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+
+              <!-- Sentiment Filter -->
+              <select id="filterSentiment" class="filter-select">
+                <option value="all">All Sentiments</option>
+                <option value="positive">Positive</option>
+                <option value="neutral">Neutral</option>
+                <option value="negative">Negative</option>
+              </select>
+
+              <!-- Channel Filter -->
+              <select id="filterChannel" class="filter-select">
+                <option value="all">All Channels</option>
+                <option value="Google Reviews">Google Reviews</option>
+                <option value="Trustpilot">Trustpilot</option>
+                <option value="App Store">App Store</option>
+              </select>
+
+              <!-- Status Filter -->
+              <select id="filterStatus" class="filter-select">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+
+            <!-- Reviews Table -->
+            <div class="table-container">
+              <table class="reviews-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Review</th>
+                    <th>Rating</th>
+                    <th>Sentiment</th>
+                    <th>Channel</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewsTableBody">
+                  <!-- Injected Dynamically -->
+                </tbody>
+              </table>
+              <div class="empty-state" id="tableEmptyState" style="display: none;">
+                <i data-lucide="inbox"></i>
+                <p>No reviews matching selected filter criteria found.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 3. VIEW: ANALYTICS ==================== -->
+        <div id="view-analytics" class="dashboard-view">
+          <section class="dashboard-grid" style="margin-bottom: 24px; width: 100%;">
+            <!-- Sentiment Doughnut -->
+            <div class="glass-panel col-6">
+              <div class="card-title-bar">
+                <h3>Customer Sentiment Analysis</h3>
+                <span class="badge info">Realtime</span>
+              </div>
+              <div class="card-body">
+                <div class="doughnut-wrapper">
+                  <div class="chart-container-inner" style="max-width: 180px; height: 180px;">
+                    <canvas id="sentimentChartAnalytics"></canvas>
+                  </div>
+                  <div class="doughnut-legend-container" id="sentimentLegendAnalytics">
+                    <!-- Injected by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Review Volume Line Chart -->
+            <div class="glass-panel col-6">
+              <div class="card-title-bar">
+                <h3>Review Volume Trends</h3>
+                <span class="badge info" style="background: rgba(139, 92, 246, 0.1); color: #a78bfa;">Monthly</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container-inner">
+                  <canvas id="volumeChartAnalytics"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dedicated Review Source Distribution Section -->
+          <section class="dashboard-grid" style="width: 100%;">
+            <div class="glass-panel col-12" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">Review Source Distribution</h3>
+              <div class="chart-container-inner" style="height: 250px;">
+                <canvas id="sourceDistributionChart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 4. VIEW: AI INSIGHTS ==================== -->
+        <div id="view-ai-insights" class="dashboard-view">
+          <section class="dashboard-grid" style="width: 100%; margin-bottom: 24px;">
+            <!-- AI Executive Summary Card (Reused) -->
+            <div class="glass-panel col-6" style="padding: 24px; min-height: 350px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="sparkles" style="color: #60a5fa;"></i> AI Executive Summary
+              </h3>
+              <div id="aiSummaryContentPage">
+                <ul class="ai-list" id="aiInsightsList2">
+                  <!-- Loaded via JS -->
+                </ul>
+              </div>
+              <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Model: GPT-4o-ReviewIQ</span>
+                <button class="regenerate-btn" onclick="regenerateAiSummary()">
+                  <i data-lucide="rotate-cw" style="width: 12px; height: 12px;"></i>
+                  <span>Regenerate</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Recommendations (New Section) -->
+            <div class="glass-panel col-6" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="lightbulb" style="color: var(--color-warning);"></i> AI Recommendations
+              </h3>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">Highly impactful actions predicted by machine learning classifiers.</p>
+              
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(245, 158, 11, 0.02); display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Update billing delay macros</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">32 new complaints regarding refund delay alerts.</p>
+                  </div>
+                  <span class="badge warning">+8.2% CSAT</span>
+                </div>
+                <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(16, 185, 129, 0.02); display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Quote Sofia Martinez in Testimonials</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">Review praised enterprise UI and onboarding speeds.</p>
+                  </div>
+                  <span class="badge success">Marketing</span>
+                </div>
+                <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(59, 130, 246, 0.02); display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Optimize mobile canvas sizing</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">3 complaints about settings page overflow.</p>
+                  </div>
+                  <span class="badge info">SLA Alert</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Action Center -->
+          <section class="dashboard-grid" style="width: 100%;">
+            <div class="glass-panel col-12 action-center-card">
+              <h3>Action Center</h3>
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge danger">High Priority</span>
+                  <div>
+                    <div class="action-text">32 new reviews mention refund delays</div>
+                    <div class="action-subtext">Recommend coordination with Billing ops desk.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('refund-investigation')">Resolve</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge warning">Medium Priority</span>
+                  <div>
+                    <div class="action-text">Response rate decreased by 8%</div>
+                    <div class="action-subtext">SLA breach threshold warned on Google Reviews.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('sla-adjustment')">Analyze</button>
+              </div>
+
+              <div class="action-item">
+                <div class="action-details">
+                  <span class="badge success">Opportunity</span>
+                  <div>
+                    <div class="action-text">15 customers praised support quality</div>
+                    <div class="action-subtext">Highlight testimonials for marketing promotion.</div>
+                  </div>
+                </div>
+                <button class="action-btn" onclick="triggerAction('promote-testimonials')">Promote</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 5. VIEW: REPUTATION ==================== -->
+        <div id="view-reputation" class="dashboard-view">
+          <section class="dashboard-grid" style="width: 100%; margin-bottom: 24px;">
+            <!-- Rep score gauge card -->
+            <div class="glass-panel col-8" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 20px;">Reputation Score Breakdown</h3>
+              <div style="display: flex; align-items: center; justify-content: space-around; gap: 24px;">
+                <div class="radial-gauge-container" style="width: 160px; height: 160px;">
+                  <svg class="radial-gauge-svg">
+                    <circle class="radial-bg" cx="80" cy="80" r="70" stroke-width="12" />
+                    <circle class="radial-bar" cx="80" cy="80" r="70" id="radialProgressRep" stroke-width="12" />
+                  </svg>
+                  <div class="radial-text">
+                    <div class="radial-score" id="reputationScoreValRep" style="font-size: 2.6rem;">94</div>
+                    <div class="radial-max">/100</div>
+                  </div>
+                </div>
+                <div class="reputation-stats" style="max-width: 300px;">
+                  <div class="stat-row" style="margin-bottom: 8px;">
+                    <span class="stat-label">Brand Net Promoter Score</span>
+                    <span class="stat-value">NPS +68</span>
+                  </div>
+                  <div class="stat-row" style="margin-bottom: 8px;">
+                    <span class="stat-label">SLA response target achieved</span>
+                    <span class="stat-value">97.8%</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="stat-label">Overall SQI value</span>
+                    <span class="stat-value">9.1/10</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rating distribution -->
+            <div class="glass-panel col-4" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">Rating Distribution</h3>
+              <div class="rating-distribution" id="ratingDistributionWidgetRep">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Source Breakdown -->
+          <section class="dashboard-grid" style="width: 100%;">
+            <div class="glass-panel col-12" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 20px;">Review Volume by Channel</h3>
+              <div class="source-breakdown" id="sourceBreakdownRep">
+                <!-- Reused in state sync -->
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 6. VIEW: CUSTOMERS ==================== -->
+        <div id="view-customers" class="dashboard-view">
+          <section class="glass-panel col-12" style="width: 100%;">
+            <div class="card-title-bar">
+              <h3>Customer Profiles</h3>
+              <span class="badge info">Total Clients: 8</span>
+            </div>
+            
+            <div class="table-container">
+              <table class="reviews-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Average Rating Given</th>
+                    <th>Sentiment History</th>
+                    <th>Channel Origin</th>
+                    <th>Engagement Action</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody">
+                  <tr>
+                    <td>
+                      <div class="table-customer-cell">
+                        <div class="table-avatar flex-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">SJ</div>
+                        <span style="font-weight: 500;">Sarah Johnson</span>
+                      </div>
+                    </td>
+                    <td><span class="review-stars">★★★★★</span> (5.0)</td>
+                    <td><span class="badge success">Highly Positive</span></td>
+                    <td>Google Reviews</td>
+                    <td><button class="table-action-btn" onclick="showToast('Coupon Sent!', 'Discount voucher emailed successfully.', 'success')">Email Promo Code</button></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-customer-cell">
+                        <div class="table-avatar flex-center" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;">AC</div>
+                        <span style="font-weight: 500;">Alex Carter</span>
+                      </div>
+                    </td>
+                    <td><span class="review-stars">★★☆☆☆</span> (2.0)</td>
+                    <td><span class="badge danger">Critical</span></td>
+                    <td>Trustpilot</td>
+                    <td><button class="table-action-btn reply-action" onclick="showToast('Customer Escalated', 'Operations desk has flagged Alex Carter.', 'warning')">Escalate Client</button></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-customer-cell">
+                        <div class="table-avatar flex-center" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white;">ED</div>
+                        <span style="font-weight: 500;">Emily Davis</span>
+                      </div>
+                    </td>
+                    <td><span class="review-stars">★★★★★</span> (5.0)</td>
+                    <td><span class="badge success">Highly Positive</span></td>
+                    <td>App Store</td>
+                    <td><button class="table-action-btn" onclick="showToast('Coupon Sent!', 'Discount voucher emailed successfully.', 'success')">Email Promo Code</button></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="table-customer-cell">
+                        <div class="table-avatar flex-center" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">DM</div>
+                        <span style="font-weight: 500;">David Miller</span>
+                      </div>
+                    </td>
+                    <td><span class="review-stars">★★★☆☆</span> (3.0)</td>
+                    <td><span class="badge warning">Neutral</span></td>
+                    <td>Google Reviews</td>
+                    <td><button class="table-action-btn" onclick="showToast('Feedback Logged', 'Product request sent to dev board.', 'info')">Request Interview</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 7. VIEW: TEAM ==================== -->
+        <div id="view-team" class="dashboard-view">
+          <section class="dashboard-grid" style="width: 100%; margin-bottom: 24px;">
+            <!-- Team members -->
+            <div class="glass-panel col-6" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 20px;">Support Team Leaderboard</h3>
+              <div class="team-list">
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">SC</div>
+                    <div class="member-info">
+                      <h4>Sophia Chen</h4>
+                      <p>Senior CS Representative &bull; <span style="color: var(--color-success);">Rank #1</span></p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">14 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">98%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">MV</div>
+                    <div class="member-info">
+                      <h4>Marcus Vance</h4>
+                      <p>Support Specialist &bull; <span style="color: var(--color-success);">Rank #2</span></p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">19 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">94%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+
+                <div class="team-member">
+                  <div class="member-profile">
+                    <div class="member-avatar flex-center" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">LN</div>
+                    <div class="member-info">
+                      <h4>Liam Neeson</h4>
+                      <p>Junior Support Officer &bull; <span style="color: var(--color-warning);">Rank #3</span></p>
+                    </div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">28 mins</div>
+                    <div class="member-stat-label">Avg Reply Time</div>
+                  </div>
+                  <div class="member-metrics">
+                    <div class="member-stat">91%</div>
+                    <div class="member-stat-label">CSAT Score</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Team Achievements (New Component) -->
+            <div class="glass-panel col-6" style="padding: 24px;">
+              <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">Team Milestones</h3>
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <div class="flex-center" style="width: 32px; height: 32px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--color-success); font-weight: bold;">✓</div>
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600;">SLA threshold preserved</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">Average resolution time kept below 20 minutes all week.</p>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <div class="flex-center" style="width: 32px; height: 32px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); font-weight: bold;">★</div>
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600;">100% Google Reviews response</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">Every single review originating from Google Maps answered within SLAs.</p>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <div class="flex-center" style="width: 32px; height: 32px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); color: var(--color-warning); font-weight: bold;">!</div>
+                  <div>
+                    <h5 style="font-size: 0.85rem; font-weight: 600;">Escalation rate dropped</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">Critical customer tickets routed to CS decreased by 14.2%.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== 8. VIEW: SETTINGS ==================== -->
+        <div id="view-settings" class="dashboard-view">
+          <section class="settings-grid" style="width: 100%;">
+            
+            <!-- Panel Left: Profile & Theme Customizer -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- Profile Panel -->
+              <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">User Profile Configuration</h3>
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                  <div class="avatar flex-center" style="width: 60px; height: 60px; font-size: 1.5rem;">R</div>
+                  <div>
+                    <h4 style="font-size: 1rem; font-weight: 600;">Ruthvik Admin</h4>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">ruthvik@reviewiq.ai &bull; Owner Account</p>
+                  </div>
+                </div>
+                <div class="settings-form-row">
+                  <label>Display Username</label>
+                  <input type="text" class="settings-input" value="Ruthvik" id="settingsUsername">
+                </div>
+                <div class="settings-form-row">
+                  <label>Alert Email Address</label>
+                  <input type="email" class="settings-input" value="ruthvik@reviewiq.ai">
+                </div>
+                <button class="btn btn-primary" onclick="saveUserProfile()" style="margin-top: 8px;">Save Settings</button>
+              </div>
+
+              <!-- Theme Selector -->
+              <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;">System Theme Customizer</h3>
+                <div class="theme-card-grid">
+                  <div class="theme-option active-theme" id="theme-indigo" onclick="changeTheme('indigo')">
+                    <span style="font-size: 0.85rem; font-weight: 600;">Indigo Aurora</span>
+                    <div class="theme-swatch">
+                      <div class="swatch-color" style="background: #3b82f6;"></div>
+                      <div class="swatch-color" style="background: #8b5cf6;"></div>
+                    </div>
+                  </div>
+                  <div class="theme-option" id="theme-emerald" onclick="changeTheme('emerald')">
+                    <span style="font-size: 0.85rem; font-weight: 600;">Emerald Horizon</span>
+                    <div class="theme-swatch">
+                      <div class="swatch-color" style="background: #10b981;"></div>
+                      <div class="swatch-color" style="background: #06b6d4;"></div>
+                    </div>
+                  </div>
+                  <div class="theme-option" id="theme-crimson" onclick="changeTheme('crimson')">
+                    <span style="font-size: 0.85rem; font-weight: 600;">Crimson Cyber</span>
+                    <div class="theme-swatch">
+                      <div class="swatch-color" style="background: #ec4899;"></div>
+                      <div class="swatch-color" style="background: #f43f5e;"></div>
+                    </div>
+                  </div>
+                  <div class="theme-option" id="theme-amber" onclick="changeTheme('amber')">
+                    <span style="font-size: 0.85rem; font-weight: 600;">Amber Glow</span>
+                    <div class="theme-swatch">
+                      <div class="swatch-color" style="background: #f59e0b;"></div>
+                      <div class="swatch-color" style="background: #ef4444;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Right: API Integrations & Webhooks -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- API Key Card -->
+              <div class="glass-panel" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                  <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600;">Developer API Tokens</h3>
+                  <button class="btn btn-primary" onclick="generateApiKey()" style="padding: 6px 12px; font-size: 0.75rem;">+ Generate Key</button>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">Use tokens to sync review analysis data with your internal databases automatically.</p>
+                <div class="table-container" style="border: 1px solid var(--border-color); border-radius: 8px;">
+                  <table class="api-keys-table">
+                    <thead>
+                      <tr>
+                        <th>Label</th>
+                        <th>Secret Key</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="apiKeysTableBody">
+                      <tr>
+                        <td>Production API</td>
+                        <td style="font-family: monospace;">sk_live_••••a9e2</td>
+                        <td><span class="badge success">active</span></td>
+                        <td><a href="#" style="color: var(--color-danger); text-decoration: none;" onclick="revokeApiKey(this, 'Production API')">Revoke</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Webhook Panel -->
+              <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-family: var(--font-family-title); font-size: 1.05rem; font-weight: 600; margin-bottom: 12px;">Automated Review Webhooks</h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px;">Route parsed reviews and sentiment alerts to your Slack channel or server url instantly.</p>
+                
+                <div class="settings-form-row">
+                  <label>Target Webhook URL</label>
+                  <div style="display: flex; gap: 8px;">
+                    <input type="url" class="settings-input" value="https://hooks.slack.com/services/reviewiq-alerts" id="webhookUrlInput" style="flex: 1;">
+                    <button class="btn btn-secondary" onclick="sendTestWebhook()" id="webhookTestBtn">Test Send</button>
+                  </div>
+                </div>
+
+                <div class="settings-form-row">
+                  <label>Trigger Events Selection</label>
+                  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.8rem; margin-top: 4px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 500;">
+                      <input type="checkbox" checked style="accent-color: var(--accent-primary);"> Negative Review Alerts
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 500;">
+                      <input type="checkbox" checked style="accent-color: var(--accent-primary);"> AI Summary Re-generation
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 500;">
+                      <input type="checkbox" style="accent-color: var(--accent-primary);"> Weekly Health Digest
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-weight: 500;">
+                      <input type="checkbox" style="accent-color: var(--accent-primary);"> Team CSAT SLA Warning
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+
+  <!-- ----------------------------------------------------
+       AI REPLY MODAL
+       ---------------------------------------------------- -->
+  <div class="modal-overlay" id="replyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>AI Reply Assistant</h3>
+        <button class="close-modal-btn" id="closeReplyModalBtn">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+        <div>
+          <div class="modal-section-title">Customer Review</div>
+          <div class="review-preview-block">
+            <div class="preview-header">
+              <span class="preview-name" id="modalCustomerName">Customer Name</span>
+              <span class="review-stars" id="modalCustomerStars">★★★★★</span>
+            </div>
+            <div class="preview-content" id="modalReviewContent">
+              "Customer Review text here..."
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-draft-assistant">
+          <div class="ai-assistant-header">
+            <span class="ai-assistant-title">
+              <i data-lucide="sparkles"></i>
+              <span>AI Reply Draft Suggestions</span>
+            </span>
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.72rem;" id="modalRegenerateReplyBtn">
+              <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
+              <span>Re-draft</span>
+            </button>
+          </div>
+          
+          <div style="position: relative;">
+            <div id="aiReplyDraftingSpinner" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; align-items: center; gap: 8px;">
+              <i data-lucide="loader-2" class="spin" style="color: var(--accent-primary); width: 24px; height: 24px;"></i>
+              <span style="font-size: 0.75rem; color: var(--text-secondary);">Analyzing sentiment and drafting...</span>
+            </div>
+            <textarea class="ai-draft-textarea" id="aiReplyDraftInput" placeholder="AI draft response will generate here..."></textarea>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="modalSendBtn">
+          <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+          <span>Send Reply</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------
+       TOAST ALERTS CONTAINER
+       ---------------------------------------------------- -->
+  <div class="toast-container" id="toastContainer">
+    <!-- Toasts injected dynamically -->
+  </div>
+
+  <!-- ----------------------------------------------------
+       VANILLA JAVASCRIPT STATE & INTERACTIONS
+       ---------------------------------------------------- -->
+  <script>
+    // ----------------------------------------------------
+    // 1. INITIAL MOCK DATABASE & APPLICATION STATE
+    // ----------------------------------------------------
+    let state = {
+      reviews: [
+        {
+          id: 1,
+          customerName: "Sarah Johnson",
+          avatar: "SJ",
+          avatarBg: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+          reviewText: "Excellent support experience. The team resolved my billing issue in under 10 minutes and followed up to make sure everything was running smoothly. This platform rules!",
+          rating: 5,
+          sentiment: "positive",
+          status: "resolved",
+          channel: "Google Reviews",
+          date: "Today, 10:24 AM",
+          timestamp: new Date()
+        },
+        {
+          id: 2,
+          customerName: "Alex Carter",
+          avatar: "AC",
+          avatarBg: "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+          reviewText: "Delivery arrived later than expected. The package was also slightly damaged, though the product itself was fine. Disappointed with the shipping courier, but product quality is okay.",
+          rating: 2,
+          sentiment: "negative",
+          status: "pending",
+          channel: "Trustpilot",
+          date: "Yesterday, 3:15 PM",
+          timestamp: new Date(Date.now() - 24*3600*1000)
+        },
+        {
+          id: 3,
+          customerName: "Emily Davis",
+          avatar: "ED",
+          avatarBg: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+          reviewText: "The user interface on this tool is spectacular. We managed to onboard our entire marketing team in less than an hour. Highly recommend this to other scaling SaaS teams.",
+          rating: 5,
+          sentiment: "positive",
+          status: "resolved",
+          channel: "App Store",
+          date: "Yesterday, 9:30 AM",
+          timestamp: new Date(Date.now() - 26*3600*1000)
+        },
+        {
+          id: 4,
+          customerName: "David Miller",
+          avatar: "DM",
+          avatarBg: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+          reviewText: "Decent software with lots of promise, but it feels a bit laggy when loading heavy analytics charts. Hopefully, they release some performance updates soon.",
+          rating: 3,
+          sentiment: "neutral",
+          status: "pending",
+          channel: "Google Reviews",
+          date: "2 days ago",
+          timestamp: new Date(Date.now() - 48*3600*1000)
+        },
+        {
+          id: 5,
+          customerName: "Sophia Martinez",
+          avatar: "SM",
+          avatarBg: "linear-gradient(135deg, #a855f7 0%, #7e22ce 100%)",
+          reviewText: "Amazing support team! They customized an onboarding workflow for our enterprise account within days. The features are intuitive and save us hours of work.",
+          rating: 5,
+          sentiment: "positive",
+          status: "resolved",
+          channel: "Trustpilot",
+          date: "3 days ago",
+          timestamp: new Date(Date.now() - 72*3600*1000)
+        },
+        {
+          id: 6,
+          customerName: "James Anderson",
+          avatar: "JA",
+          avatarBg: "linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)",
+          reviewText: "Overall satisfied, but the API integration documentation could be clearer. Took our developers longer than expected to establish webhook connectivity.",
+          rating: 4,
+          sentiment: "positive",
+          status: "resolved",
+          channel: "Google Reviews",
+          date: "3 days ago",
+          timestamp: new Date(Date.now() - 75*3600*1000)
+        },
+        {
+          id: 7,
+          customerName: "Olivia Wilson",
+          avatar: "OW",
+          avatarBg: "linear-gradient(135deg, #f43f5e 0%, #be123c 100%)",
+          reviewText: "Had a billing mismatch error that locked our workspace for two hours during critical campaigns. The issue is resolved now, but response SLA was too slow.",
+          rating: 2,
+          sentiment: "negative",
+          status: "resolved",
+          channel: "App Store",
+          date: "4 days ago",
+          timestamp: new Date(Date.now() - 96*3600*1000)
+        },
+        {
+          id: 8,
+          customerName: "Ryan Taylor",
+          avatar: "RT",
+          avatarBg: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+          reviewText: "Excellent value for money. We transitioned from a legacy provider and cut our costs in half without sacrificing any analytical accuracy. Outstanding tool.",
+          rating: 5,
+          sentiment: "positive",
+          status: "resolved",
+          channel: "Trustpilot",
+          date: "5 days ago",
+          timestamp: new Date(Date.now() - 120*3600*1000)
+        }
+      ],
+      notifications: [
+        { id: 1, text: "5 new negative reviews detected on Trustpilot.", time: "10 mins ago", unread: true },
+        { id: 2, text: "AI Summary generated successfully for June 2026 data.", time: "1 hour ago", unread: true },
+        { id: 3, text: "Customer success team resolved 12 cases in the last 24h.", time: "3 hours ago", unread: false },
+        { id: 4, text: "Review response SLA warning: 2 Google reviews pending > 24h.", time: "5 hours ago", unread: true }
+      ],
+      activities: [
+        { id: 1, text: "AI generated an updated sentiment report.", time: "2 minutes ago", type: "info" },
+        { id: 2, text: "Support team replied to Review #452 (Alex Carter).", time: "10 minutes ago", type: "success" },
+        { id: 3, text: "New 2-star review received from Alex Carter.", time: "35 minutes ago", type: "danger" },
+        { id: 4, text: "Monthly intelligence analytics report generated.", time: "1 hour ago", type: "info" }
+      ],
+      currentReplyReviewId: null,
+      aiSummaryTemplates: [
+        [
+          "Customer sentiment improved significantly during the last 30 days, primarily driven by the V2.4 UI upgrade release.",
+          "Most negative feedback is associated with delivery delays and refund processing times in the European region.",
+          "Customer support satisfaction increased by 17% following the implementation of our new automated triage tool.",
+          "Product quality mentions remain consistently positive across all review channels."
+        ],
+        [
+          "Active promotion of review collection campaigns boosted overall monthly review volume by 18.5%.",
+          "Customer satisfaction scores peaked on Trustpilot, reaching a 4-month high of 4.7 stars.",
+          "Critical feedback highlights minor mobile dashboard responsive layout inconsistencies.",
+          "Automated AI assistant replies decreased human operator response latency by 35%."
+        ]
+      ],
+      currentAiTemplateIndex: 0
+    };
+
+    // Chart references
+    let sentimentChartInstance = null;
+    let volumeChartInstance = null;
+    let sentimentChartAnalyticsInstance = null;
+    let volumeChartAnalyticsInstance = null;
+    let sourceDistributionChartInstance = null;
+
+    // ----------------------------------------------------
+    // 2. CHART CONFIGURATIONS & INITIALIZATION
+    // ----------------------------------------------------
+    function initCharts() {
+      if (typeof Chart === 'undefined') {
+        console.warn("Chart.js is offline. Rendering interactive fallbacks.");
+        renderFallbackCharts();
+        return;
+      }
+      
+      try {
+        // Sentiment Doughnut Chart (Overview)
+        const sentimentCtx = document.getElementById('sentimentChart');
+        if (sentimentCtx) {
+          sentimentChartInstance = new Chart(sentimentCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Positive', 'Neutral', 'Negative'],
+              datasets: [{
+                data: [0, 0, 0], // Populated dynamically
+                backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            },
+            options: {
+              cutout: '75%',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      return ` ${context.label}: ${context.raw}%`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Volume Line Chart (Overview)
+        const volumeCtx = document.getElementById('volumeChart');
+        if (volumeCtx) {
+          const volumeCtx2d = volumeCtx.getContext('2d');
+          const blueGradient = volumeCtx2d.createLinearGradient(0, 0, 0, 220);
+          blueGradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+          blueGradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+          volumeChartInstance = new Chart(volumeCtx2d, {
+            type: 'line',
+            data: {
+              labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+              datasets: [{
+                label: 'Review Volume',
+                data: [1200, 1500, 1800, 1700, 2200, 2600],
+                borderColor: '#3b82f6',
+                borderWidth: 3,
+                backgroundColor: blueGradient,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#60a5fa',
+                pointHoverRadius: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#9ca3af', font: { size: 10 } } },
+                x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+              }
+            }
+          });
+        }
+
+        // Sentiment Doughnut Chart (Analytics View)
+        const sentCtxAnalytics = document.getElementById('sentimentChartAnalytics');
+        if (sentCtxAnalytics) {
+          sentimentChartAnalyticsInstance = new Chart(sentCtxAnalytics.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Positive', 'Neutral', 'Negative'],
+              datasets: [{
+                data: [0, 0, 0],
+                backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            },
+            options: {
+              cutout: '75%',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      return ` ${context.label}: ${context.raw}%`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Volume Line Chart (Analytics View)
+        const volCtxAnalytics = document.getElementById('volumeChartAnalytics');
+        if (volCtxAnalytics) {
+          const volCtxAnalytics2d = volCtxAnalytics.getContext('2d');
+          const blueGradient2 = volCtxAnalytics2d.createLinearGradient(0, 0, 0, 220);
+          blueGradient2.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+          blueGradient2.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+          volumeChartAnalyticsInstance = new Chart(volCtxAnalytics2d, {
+            type: 'line',
+            data: {
+              labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+              datasets: [{
+                label: 'Review Volume',
+                data: [1200, 1500, 1800, 1700, 2200, 2600],
+                borderColor: '#3b82f6',
+                borderWidth: 3,
+                backgroundColor: blueGradient2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#60a5fa',
+                pointHoverRadius: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#9ca3af', font: { size: 10 } } },
+                x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+              }
+            }
+          });
+        }
+
+        // Source Distribution Horizontal Bar Chart (Analytics View)
+        const sourceCtx = document.getElementById('sourceDistributionChart');
+        if (sourceCtx) {
+          sourceDistributionChartInstance = new Chart(sourceCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: ['Google Reviews', 'Trustpilot', 'App Store'],
+              datasets: [{
+                data: [6842, 3954, 2051],
+                backgroundColor: ['#4285f4', '#00b67a', '#a3a3a3'],
+                borderWidth: 0,
+                borderRadius: 6,
+                barPercentage: 0.6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#9ca3af', font: { size: 10 } } },
+                y: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+      } catch (e) {
+        console.error("Failed to render Chart.js charts", e);
+        renderFallbackCharts();
+      }
+    }
+
+    function renderFallbackCharts() {
+      // OVERVIEW Sentiment
+      const sentContainer = document.getElementById('sentimentChart')?.parentElement;
+      if (sentContainer) {
+        sentContainer.innerHTML = `
+          <div class="svg-fallback-container">
+            <svg width="120" height="120" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="3" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-success)" stroke-width="3" stroke-dasharray="82 18" stroke-dashoffset="25" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-warning)" stroke-width="3" stroke-dasharray="12 88" stroke-dashoffset="-57" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-danger)" stroke-width="3" stroke-dasharray="6 94" stroke-dashoffset="-69" />
+            </svg>
+          </div>
+        `;
+      }
+      // ANALYTICS Sentiment
+      const sentContainer2 = document.getElementById('sentimentChartAnalytics')?.parentElement;
+      if (sentContainer2) {
+        sentContainer2.innerHTML = `
+          <div class="svg-fallback-container">
+            <svg width="120" height="120" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="3" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-success)" stroke-width="3" stroke-dasharray="82 18" stroke-dashoffset="25" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-warning)" stroke-width="3" stroke-dasharray="12 88" stroke-dashoffset="-57" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--color-danger)" stroke-width="3" stroke-dasharray="6 94" stroke-dashoffset="-69" />
+            </svg>
+          </div>
+        `;
+      }
+
+      // OVERVIEW Volume
+      const volContainer = document.getElementById('volumeChart')?.parentElement;
+      if (volContainer) {
+        volContainer.innerHTML = `
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 180px; padding: 20px 0;">
+            <div style="width: 12%; background: var(--accent-gradient); height: 40%; border-radius: 4px;" title="Jan"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 55%; border-radius: 4px;" title="Feb"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 65%; border-radius: 4px;" title="Mar"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 60%; border-radius: 4px;" title="Apr"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 80%; border-radius: 4px;" title="May"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 95%; border-radius: 4px;" title="Jun"></div>
+          </div>
+        `;
+      }
+      // ANALYTICS Volume
+      const volContainer2 = document.getElementById('volumeChartAnalytics')?.parentElement;
+      if (volContainer2) {
+        volContainer2.innerHTML = `
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 180px; padding: 20px 0;">
+            <div style="width: 12%; background: var(--accent-gradient); height: 40%; border-radius: 4px;" title="Jan"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 55%; border-radius: 4px;" title="Feb"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 65%; border-radius: 4px;" title="Mar"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 60%; border-radius: 4px;" title="Apr"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 80%; border-radius: 4px;" title="May"></div>
+            <div style="width: 12%; background: var(--accent-gradient); height: 95%; border-radius: 4px;" title="Jun"></div>
+          </div>
+        `;
+      }
+
+      // Source distribution fallback (Horizontal bar bars)
+      const srcContainer = document.getElementById('sourceDistributionChart')?.parentElement;
+      if (srcContainer) {
+        srcContainer.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 24px; padding: 10px 0; justify-content: center; height: 100%;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                <span>Google Reviews</span>
+                <span>6,842</span>
+              </div>
+              <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden;">
+                <div style="width: 55%; height: 100%; background: #4285f4; border-radius: 6px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                <span>Trustpilot</span>
+                <span>3,954</span>
+              </div>
+              <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden;">
+                <div style="width: 30%; height: 100%; background: #00b67a; border-radius: 6px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                <span>App Store</span>
+                <span>2,051</span>
+              </div>
+              <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.03); border-radius: 6px; overflow: hidden;">
+                <div style="width: 15%; height: 100%; background: #a3a3a3; border-radius: 6px;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ----------------------------------------------------
+    // 3. CORE STATE-DRIVEN UPDATE FUNCTIONS
+    // ----------------------------------------------------
+    function animateNumber(id, start, end, duration, suffix = "") {
+      const obj = document.getElementById(id);
+      if (!obj) return;
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = Math.floor(progress * (end - start) + start);
+        obj.innerText = value.toLocaleString() + suffix;
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function animateDecimalNumber(id, start, end, duration, suffix = "") {
+      const obj = document.getElementById(id);
+      if (!obj) return;
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = (progress * (end - start) + start).toFixed(1);
+        obj.innerText = value + suffix;
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function updateDashboardData() {
+      const totalReviews = state.reviews.length;
+      
+      // Calculate Average Rating
+      const totalRating = state.reviews.reduce((sum, r) => sum + r.rating, 0);
+      const avgRating = totalReviews > 0 ? (totalRating / totalReviews).toFixed(1) : 0;
+      
+      // Calculate Sentiment breakdown
+      const positiveReviews = state.reviews.filter(r => r.sentiment === 'positive').length;
+      const neutralReviews = state.reviews.filter(r => r.sentiment === 'neutral').length;
+      const negativeReviews = state.reviews.filter(r => r.sentiment === 'negative').length;
+      
+      const positivePercent = totalReviews > 0 ? Math.round((positiveReviews / totalReviews) * 100) : 0;
+      const neutralPercent = totalReviews > 0 ? Math.round((neutralReviews / totalReviews) * 100) : 0;
+      const negativePercent = totalReviews > 0 ? Math.round((negativeReviews / totalReviews) * 100) : 0;
+      
+      const criticalReviews = negativeReviews;
+
+      // Update KPI DOM elements with animation
+      animateNumber('kpiTotalReviews', 12000, 12840 + totalReviews, 1000);
+      animateDecimalNumber('kpiAvgRating', 0, parseFloat(avgRating), 1000, "★");
+      animateNumber('kpiPositiveSentiment', 0, positivePercent, 1000, "%");
+      animateNumber('kpiCriticalReviews', 0, criticalReviews + 138, 1000);
+
+      // Update Reputation Health Score Radial
+      const calculatedRepScore = Math.min(100, Math.round((avgRating / 5) * 100) + 2);
+      
+      const scoreValObj = document.getElementById('reputationScoreVal');
+      if (scoreValObj) scoreValObj.innerText = calculatedRepScore;
+      
+      const scoreValRepObj = document.getElementById('reputationScoreValRep');
+      if (scoreValRepObj) scoreValRepObj.innerText = calculatedRepScore;
+      
+      // Compute radial progress offset (stroke-dasharray is 377 for r=60, or 440 for r=70)
+      const offset = 377 - (calculatedRepScore / 100) * 377;
+      const radialProgress = document.getElementById('radialProgress');
+      if (radialProgress) radialProgress.style.strokeDashoffset = offset;
+
+      const offsetRep = 440 - (calculatedRepScore / 100) * 440;
+      const radialProgressRep = document.getElementById('radialProgressRep');
+      if (radialProgressRep) radialProgressRep.style.strokeDashoffset = offsetRep;
+
+      // Update Sentiment Chart
+      if (sentimentChartInstance) {
+        sentimentChartInstance.data.datasets[0].data = [positivePercent, neutralPercent, negativePercent];
+        sentimentChartInstance.update();
+      }
+      if (sentimentChartAnalyticsInstance) {
+        sentimentChartAnalyticsInstance.data.datasets[0].data = [positivePercent, neutralPercent, negativePercent];
+        sentimentChartAnalyticsInstance.update();
+      }
+
+      // Update Sentiment Legend DOM
+      const legends = ['sentimentLegend', 'sentimentLegendAnalytics'];
+      legends.forEach(legendId => {
+        const sentimentLegend = document.getElementById(legendId);
+        if (sentimentLegend) {
+          sentimentLegend.innerHTML = `
+            <div class="legend-item">
+              <div class="legend-bullet" style="background-color: var(--color-success);"></div>
+              <span>Positive: ${positivePercent}%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-bullet" style="background-color: var(--color-warning);"></div>
+              <span>Neutral: ${neutralPercent}%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-bullet" style="background-color: var(--color-danger);"></div>
+              <span>Negative: ${negativePercent}%</span>
+            </div>
+          `;
+        }
+      });
+
+      // Update Rating Distribution Widget (5 Star to 1 Star progress bars)
+      const widgets = ['ratingDistributionWidget', 'ratingDistributionWidgetRep'];
+      widgets.forEach(widgetId => {
+        const ratingDistributionWidget = document.getElementById(widgetId);
+        if (ratingDistributionWidget) {
+          ratingDistributionWidget.innerHTML = '';
+          for (let star = 5; star >= 1; star--) {
+            const count = state.reviews.filter(r => r.rating === star).length;
+            const percent = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+            
+            ratingDistributionWidget.innerHTML += `
+              <div class="distribution-row" onclick="applyStarFilter(${star})">
+                <div class="distribution-stars">${star} ★</div>
+                <div class="distribution-bar-bg">
+                  <div class="distribution-bar-fill" style="width: ${percent}%;"></div>
+                </div>
+                <div class="distribution-percent">${percent}%</div>
+              </div>
+            `;
+          }
+        }
+      });
+
+      // Source Count estimates
+      const googleCount = state.reviews.filter(r => r.channel === 'Google Reviews').length;
+      const trustpilotCount = state.reviews.filter(r => r.channel === 'Trustpilot').length;
+      const appstoreCount = state.reviews.filter(r => r.channel === 'App Store').length;
+      
+      const gPct = totalReviews > 0 ? Math.round((googleCount / totalReviews) * 100) : 55;
+      const tPct = totalReviews > 0 ? Math.round((trustpilotCount / totalReviews) * 100) : 30;
+      const aPct = totalReviews > 0 ? Math.round((appstoreCount / totalReviews) * 100) : 15;
+
+      const setBarWidth = (id, width) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = width;
+      };
+      setBarWidth('sourceGoogleBar', `${gPct}%`);
+      setBarWidth('sourceTrustpilotBar', `${tPct}%`);
+      setBarWidth('sourceAppStoreBar', `${aPct}%`);
+
+      const setSourceCount = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+      };
+      setSourceCount('sourceGoogleCount', `${6840 + googleCount} (4.7★)`);
+      setSourceCount('sourceTrustpilotCount', `${3950 + trustpilotCount} (4.5★)`);
+      setSourceCount('sourceAppStoreCount', `${2050 + appstoreCount} (4.6★)`);
+
+      // Update Source breakdown inside reputation view
+      const repBreakdown = document.getElementById('sourceBreakdownRep');
+      if (repBreakdown) {
+        repBreakdown.innerHTML = `
+          <div class="source-item" style="margin-bottom:12px;">
+            <div class="source-name-logo">
+              <div class="source-logo flex-center" style="background: rgba(66, 133, 244, 0.1); color: #4285f4; width:22px; height:22px;">G</div>
+              <span style="font-weight:500;">Google Reviews</span>
+            </div>
+            <div class="source-bar-wrapper">
+              <div class="source-bar" style="width: ${gPct}%; background-color: #4285f4;"></div>
+            </div>
+            <span>${6840 + googleCount} reviews (4.7★)</span>
+          </div>
+          <div class="source-item" style="margin-bottom:12px;">
+            <div class="source-name-logo">
+              <div class="source-logo flex-center" style="background: rgba(0, 182, 122, 0.1); color: #00b67a; width:22px; height:22px;">T</div>
+              <span style="font-weight:500;">Trustpilot</span>
+            </div>
+            <div class="source-bar-wrapper">
+              <div class="source-bar" style="width: ${tPct}%; background-color: #00b67a;"></div>
+            </div>
+            <span>${3950 + trustpilotCount} reviews (4.5★)</span>
+          </div>
+          <div class="source-item">
+            <div class="source-name-logo">
+              <div class="source-logo flex-center" style="background: rgba(255, 255, 255, 0.1); color: #fff; width:22px; height:22px;">A</div>
+              <span style="font-weight:500;">App Store</span>
+            </div>
+            <div class="source-bar-wrapper">
+              <div class="source-bar" style="width: ${aPct}%; background-color: #a3a3a3;"></div>
+            </div>
+            <span>${2050 + appstoreCount} reviews (4.6★)</span>
+          </div>
+        `;
+      }
+
+      // Update Chart.js horizontal bar datasets if loaded
+      if (sourceDistributionChartInstance) {
+        sourceDistributionChartInstance.data.datasets[0].data = [6842 + googleCount, 3954 + trustpilotCount, 2051 + appstoreCount];
+        sourceDistributionChartInstance.update();
+      }
+
+      // Update notifications badge
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notificationBadge');
+      if (badge) {
+        if (unreadCount > 0) {
+          badge.style.display = 'block';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    }
+
+    // Function to render the notifications dropdown
+    function renderNotifications() {
+      const listContainer = document.getElementById('notificationList');
+      if (!listContainer) return;
+      listContainer.innerHTML = '';
+      
+      if (state.notifications.length === 0) {
+        listContainer.innerHTML = `
+          <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            No new notifications.
+          </div>
+        `;
+        return;
+      }
+
+      state.notifications.forEach(n => {
+        listContainer.innerHTML += `
+          <div class="dropdown-item ${n.unread ? 'unread' : ''}" onclick="toggleMarkNotificationRead(${n.id})">
+            <div class="dropdown-item-content">
+              <p>${n.text}</p>
+              <span>${n.time}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Mark single notification read
+    function toggleMarkNotificationRead(id) {
+      state.notifications = state.notifications.map(n => {
+        if (n.id === id) return { ...n, unread: false };
+        return n;
+      });
+      renderNotifications();
+      updateDashboardData();
+    }
+
+    // Function to render Reviews Table
+    function renderReviewsTable() {
+      const searchVal = document.getElementById('tableSearch').value.toLowerCase();
+      const ratingVal = document.getElementById('filterRating').value;
+      const sentimentVal = document.getElementById('filterSentiment').value;
+      const channelVal = document.getElementById('filterChannel').value;
+      const statusVal = document.getElementById('filterStatus').value;
+
+      const tbody = document.getElementById('reviewsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      // Apply filter logic
+      const filtered = state.reviews.filter(r => {
+        const matchesSearch = r.customerName.toLowerCase().includes(searchVal) || r.reviewText.toLowerCase().includes(searchVal);
+        const matchesRating = ratingVal === 'all' || r.rating.toString() === ratingVal;
+        const matchesSentiment = sentimentVal === 'all' || r.sentiment === sentimentVal;
+        const matchesChannel = channelVal === 'all' || r.channel === channelVal;
+        const matchesStatus = statusVal === 'all' || r.status === statusVal;
+
+        return matchesSearch && matchesRating && matchesSentiment && matchesChannel && matchesStatus;
+      });
+
+      // Filter counter display
+      const counterText = document.getElementById('tableFilterCount');
+      if (counterText) {
+        if (filtered.length === state.reviews.length) {
+          counterText.innerText = `Showing all reviews (${filtered.length})`;
+        } else {
+          counterText.innerText = `Filtered: ${filtered.length} of ${state.reviews.length}`;
+        }
+      }
+
+      // Empty State
+      const emptyState = document.getElementById('tableEmptyState');
+      if (emptyState) {
+        if (filtered.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        } else {
+          emptyState.style.display = 'none';
+        }
+      }
+
+      // Populate Table Rows
+      filtered.forEach(r => {
+        const starsHtml = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+        
+        tbody.innerHTML += `
+          <tr>
+            <td>
+              <div class="table-customer-cell">
+                <div class="table-avatar flex-center" style="background: ${r.avatarBg}; color: white;">${r.avatar}</div>
+                <span style="font-weight: 500;">${r.customerName}</span>
+              </div>
+            </td>
+            <td>
+              <div class="review-text-column" onclick="toggleExpandReviewText(this)" title="Click to expand/collapse">
+                "${r.reviewText}"
+              </div>
+            </td>
+            <td>
+              <span class="review-stars">${starsHtml}</span>
+            </td>
+            <td>
+              <span class="badge ${r.sentiment === 'positive' ? 'success' : r.sentiment === 'negative' ? 'danger' : 'warning'}">
+                ${r.sentiment}
+              </span>
+            </td>
+            <td>
+              <span style="color: var(--text-secondary); font-size: 0.8rem;">${r.channel}</span>
+            </td>
+            <td>
+              <span class="badge ${r.status === 'resolved' ? 'success' : 'warning'}">
+                ${r.status}
+              </span>
+            </td>
+            <td>
+              <span style="color: var(--text-muted); font-size: 0.78rem;">${r.date}</span>
+            </td>
+            <td>
+              <div class="table-actions-cell">
+                ${r.status === 'pending' ? `
+                  <button class="table-action-btn reply-action" onclick="openReplyModal(${r.id})">
+                    <i data-lucide="corner-up-left" style="width: 12px; height: 12px;"></i>
+                    <span>Reply</span>
+                  </button>
+                ` : `
+                  <button class="table-action-btn" onclick="showToast('Review already resolved', 'info')">
+                    <i data-lucide="eye" style="width: 12px; height: 12px;"></i>
+                    <span>Viewed</span>
+                  </button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+      
+      lucide.createIcons();
+    }
+
+    // Toggle row expansion
+    function toggleExpandReviewText(el) {
+      el.classList.toggle('expanded');
+    }
+
+    // Apply quick filters from star widget clicking
+    function applyStarFilter(stars) {
+      document.getElementById('filterRating').value = stars;
+      renderReviewsTable();
+      switchView('reviews', 'Customer Reviews Explorer');
+      // Scroll to reviews table search input
+      document.getElementById('tableSearch').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Render Activity Feed
+    function renderActivityTimeline() {
+      const timeline = document.getElementById('activityTimeline');
+      if (!timeline) return;
+      timeline.innerHTML = '';
+      
+      state.activities.forEach(act => {
+        let dotColorClass = 'info';
+        if (act.type === 'success') dotColorClass = 'success';
+        if (act.type === 'danger') dotColorClass = 'danger';
+        if (act.type === 'warning') dotColorClass = 'warning';
+        
+        timeline.innerHTML += `
+          <div class="activity-item">
+            <div class="activity-dot ${dotColorClass}"></div>
+            <div class="activity-details-text">${act.text}</div>
+            <div class="activity-time">${act.time}</div>
+          </div>
+        `;
+      });
+    }
+
+    // ----------------------------------------------------
+    // 4. MOCK INTERACTIVE FEATURES (AI, SIMULATE, MODALS)
+    // ----------------------------------------------------
+    
+    // Simulate New Review incoming
+    function simulateNewReview() {
+      const names = ["Daniel Craig", "Sophia Loren", "Zack Snyder", "Emma Watson", "John Doe", "Anya Taylor", "Chris Evans"];
+      const reviewsPool = [
+        {
+          text: "Very disappointed with customer support. My ticket was open for three days with no updates.",
+          rating: 1,
+          sentiment: "negative",
+          channel: "Google Reviews"
+        },
+        {
+          text: "The application is incredibly helpful, especially the AI insight summaries. Saving our team 5+ hours every week.",
+          rating: 5,
+          sentiment: "positive",
+          channel: "Trustpilot"
+        },
+        {
+          text: "Decent app, but experienced two minor glitches on the settings screen. Overall satisfactory.",
+          rating: 3,
+          sentiment: "neutral",
+          channel: "App Store"
+        },
+        {
+          text: "Phenomenal! Clean analytics interfaces, zero lag, and instant setup. Five stars deserved.",
+          rating: 5,
+          sentiment: "positive",
+          channel: "Google Reviews"
+        },
+        {
+          text: "The invoice dashboard layout is completely confusing. Spent an hour looking for my monthly PDF copy.",
+          rating: 2,
+          sentiment: "negative",
+          channel: "Trustpilot"
+        }
+      ];
+
+      const randomName = names[Math.floor(Math.random() * names.length)];
+      const randomReviewTemplate = reviewsPool[Math.floor(Math.random() * reviewsPool.length)];
+      
+      const newId = state.reviews.length + 1;
+      const nameParts = randomName.split(" ");
+      const avatarInitials = nameParts[0][0] + (nameParts[1] ? nameParts[1][0] : "");
+      
+      const gradientColors = [
+        "linear-gradient(135deg, #ec4899 0%, #be123c 100%)",
+        "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+        "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+        "linear-gradient(135deg, #f59e0b 0%, #b45309 100%)"
+      ];
+      const randomGradient = gradientColors[Math.floor(Math.random() * gradientColors.length)];
+
+      const newReview = {
+        id: newId,
+        customerName: randomName,
+        avatar: avatarInitials,
+        avatarBg: randomGradient,
+        reviewText: randomReviewTemplate.text,
+        rating: randomReviewTemplate.rating,
+        sentiment: randomReviewTemplate.sentiment,
+        status: "pending",
+        channel: randomReviewTemplate.channel,
+        date: "Just now",
+        timestamp: new Date()
+      };
+
+      state.reviews.unshift(newReview);
+
+      const newNotif = {
+        id: state.notifications.length + 1,
+        text: `New ${newReview.rating}-star review from ${newReview.customerName}.`,
+        time: "Just now",
+        unread: true
+      };
+      state.notifications.unshift(newNotif);
+
+      const newActivity = {
+        id: state.activities.length + 1,
+        text: `New review received from ${newReview.customerName} (${newReview.rating}★).`,
+        time: "Just now",
+        type: newReview.sentiment === 'positive' ? 'success' : newReview.sentiment === 'negative' ? 'danger' : 'warning'
+      };
+      state.activities.unshift(newActivity);
+
+      updateDashboardData();
+      renderReviewsTable();
+      renderNotifications();
+      renderActivityTimeline();
+      
+      showToast(`New Review!`, `${newReview.customerName} gave a ${newReview.rating}★ rating.`, newReview.sentiment);
+    }
+
+    // Modal Control: AI Reply Panel
+    function openReplyModal(id) {
+      const review = state.reviews.find(r => r.id === id);
+      if (!review) return;
+
+      state.currentReplyReviewId = id;
+
+      document.getElementById('modalCustomerName').innerText = review.customerName;
+      document.getElementById('modalCustomerStars').innerText = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+      document.getElementById('modalReviewContent').innerText = `"${review.reviewText}"`;
+      
+      const inputField = document.getElementById('aiReplyDraftInput');
+      const regenerateBtn = document.getElementById('modalRegenerateReplyBtn');
+      const loader = document.getElementById('aiReplyDraftingSpinner');
+
+      inputField.style.opacity = '0.3';
+      loader.style.display = 'flex';
+      regenerateBtn.disabled = true;
+      inputField.value = "";
+
+      // Simulate AI Generation
+      setTimeout(() => {
+        let draftResponse = "";
+        if (review.sentiment === 'positive') {
+          draftResponse = `Hi ${review.customerName},\n\nThank you so much for the stellar ${review.rating}-star review! We are absolutely thrilled to hear that you are enjoying our platform and finding it easy to onboard team members. Your feedback motivates us to continue building premium intelligence tools. Let us know if you need anything!\n\nBest regards,\nReviewIQ Support Agent`;
+        } else if (review.sentiment === 'negative') {
+          draftResponse = `Hello ${review.customerName},\n\nWe sincerely apologize for the inconvenience you experienced. Providing a seamless shipping and support experience is our primary priority, and we fell short here. I have escalated this log to our operations team to investigate. We hope to make things right for you.\n\nWarmly,\nReviewIQ Escalations Desk`;
+        } else {
+          draftResponse = `Hi ${review.customerName},\n\nThank you for sharing your thoughts. We appreciate both your positive highlights and suggestions for UI latency optimization. Our V2.5 release next month aims to direct fixes to chart rendering performance. Thank you for helping us grow!\n\nSincerely,\nReviewIQ Product Team`;
+        }
+
+        loader.style.display = 'none';
+        inputField.style.opacity = '1';
+        regenerateBtn.disabled = false;
+        
+        let i = 0;
+        inputField.value = "";
+        function typeWriter() {
+          if (i < draftResponse.length) {
+            inputField.value += draftResponse.charAt(i);
+            i++;
+            setTimeout(typeWriter, 4);
+          }
+        }
+        typeWriter();
+
+      }, 1000);
+
+      document.getElementById('replyModal').classList.add('active');
+    }
+
+    function closeReplyModal() {
+      document.getElementById('replyModal').classList.remove('active');
+      state.currentReplyReviewId = null;
+    }
+
+    function sendAiReply() {
+      const id = state.currentReplyReviewId;
+      const replyText = document.getElementById('aiReplyDraftInput').value;
+
+      if (!replyText.trim()) {
+        showToast("Reply content cannot be empty", "warning");
+        return;
+      }
+
+      state.reviews = state.reviews.map(r => {
+        if (r.id === id) {
+          return { ...r, status: "resolved" };
+        }
+        return r;
+      });
+
+      const targetReview = state.reviews.find(r => r.id === id);
+
+      const newActivity = {
+        id: state.activities.length + 1,
+        text: `Support agent replied to review from ${targetReview.customerName}.`,
+        time: "Just now",
+        type: "success"
+      };
+      state.activities.unshift(newActivity);
+
+      updateDashboardData();
+      renderReviewsTable();
+      renderActivityTimeline();
+
+      closeReplyModal();
+      showToast("Reply Dispatched!", `Response successfully sent to ${targetReview.customerName}.`, "success");
+    }
+
+    // Regenerate AI Summary Cards
+    function regenerateAiSummary() {
+      const loader = document.getElementById('aiSummaryLoader');
+      const content = document.getElementById('aiSummaryContent');
+      const contentPage = document.getElementById('aiSummaryContentPage');
+      const spinner = document.getElementById('regenerateSpinner');
+
+      if (content) content.style.display = 'none';
+      if (contentPage) contentPage.style.opacity = '0.3';
+      if (loader) loader.style.display = 'block';
+      if (spinner) spinner.classList.add('spin');
+
+      setTimeout(() => {
+        if (loader) loader.style.display = 'none';
+        if (content) content.style.display = 'block';
+        if (contentPage) contentPage.style.opacity = '1';
+        if (spinner) spinner.classList.remove('spin');
+
+        state.currentAiTemplateIndex = (state.currentAiTemplateIndex === 0) ? 1 : 0;
+        const activeSummaryList = state.aiSummaryTemplates[state.currentAiTemplateIndex];
+        
+        const ids = ['aiInsightsList', 'aiInsightsList2'];
+        ids.forEach(listId => {
+          const listContainer = document.getElementById(listId);
+          if (listContainer) {
+            listContainer.innerHTML = '';
+            activeSummaryList.forEach((ins, idx) => {
+              let icon = 'arrow-up-right';
+              let styleColor = '';
+              if (idx === 1 && state.currentAiTemplateIndex === 0) {
+                icon = 'arrow-down-right';
+                styleColor = 'color: var(--color-danger);';
+              }
+              if (idx === 2 && state.currentAiTemplateIndex === 1) {
+                icon = 'alert-circle';
+                styleColor = 'color: var(--color-warning);';
+              }
+              if (idx === 3) {
+                icon = 'check-circle';
+                styleColor = 'color: var(--color-success);';
+              }
+              
+              listContainer.innerHTML += `
+                <li class="ai-item">
+                  <i data-lucide="${icon}" class="ai-bullet" style="${styleColor}"></i>
+                  <span>${ins}</span>
+                </li>
+              `;
+            });
+          }
+        });
+
+        const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const timeStampObj = document.getElementById('aiTimestamp');
+        if (timeStampObj) timeStampObj.innerText = `Last generated: Today, ${timeNow}`;
+        
+        lucide.createIcons();
+        showToast("Insights Re-calculated", "AI successfully parsed dashboard dataset changes.", "success");
+      }, 1000);
+    }
+
+    // Toast Generator
+    function showToast(title, desc, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const id = Date.now();
+      
+      let icon = 'info';
+      if (type === 'success' || type === 'positive') icon = 'check-circle';
+      if (type === 'warning' || type === 'neutral') icon = 'alert-circle';
+      if (type === 'danger' || type === 'negative') icon = 'alert-octagon';
+
+      let borderClass = 'info';
+      if (type === 'success' || type === 'positive') borderClass = 'success';
+      if (type === 'warning' || type === 'neutral') borderClass = 'warning';
+      if (type === 'danger' || type === 'negative') borderClass = 'danger';
+
+      const toastHTML = `
+        <div class="toast ${borderClass}" id="toast-${id}">
+          <div class="toast-icon">
+            <i data-lucide="${icon}" style="width: 20px; height: 20px;"></i>
+          </div>
+          <div class="toast-body">
+            <div class="toast-title">${title}</div>
+            <div class="toast-desc">${desc}</div>
+          </div>
+        </div>
+      `;
+
+      container.insertAdjacentHTML('beforeend', toastHTML);
+      lucide.createIcons();
+
+      const toastEl = document.getElementById(`toast-${id}`);
+      setTimeout(() => toastEl.classList.add('active'), 50);
+
+      setTimeout(() => {
+        if (toastEl) {
+          toastEl.classList.remove('active');
+          setTimeout(() => toastEl.remove(), 400);
+        }
+      }, 4000);
+    }
+
+    // Trigger Action buttons
+    function triggerAction(actionType) {
+      if (actionType === 'refund-investigation') {
+        showToast("Resolving Issue", "Routing details to Billing desk macro controllers.", "info");
+        state.activities.unshift({
+          id: state.activities.length + 1,
+          text: "Billing operations desk contacted to resolve refund delays.",
+          time: "Just now",
+          type: "warning"
+        });
+        renderActivityTimeline();
+      } else if (actionType === 'sla-adjustment') {
+        showToast("SLA Analysis active", "Initiating macro response audit logs...", "warning");
+      } else if (actionType === 'promote-testimonials') {
+        showToast("Marketing testimonial promoted", "Testimonial copy generated and dispatched successfully.", "success");
+      }
+    }
+
+    // ----------------------------------------------------
+    // SPA VIEW SWITCHING ROUTER
+    // ----------------------------------------------------
+    function switchView(tabId, title) {
+      // Toggle nav item classes
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('active');
+        if (el.getAttribute('data-nav') === tabId) {
+          el.classList.add('active');
+        }
+      });
+
+      // Show specific view, hide others
+      document.querySelectorAll('.dashboard-view').forEach(view => {
+        view.classList.remove('active-view');
+      });
+      const activeView = document.getElementById(`view-${tabId}`);
+      if (activeView) activeView.classList.add('active-view');
+
+      // Update Top Header Title
+      document.getElementById('headerTitle').innerText = title;
+
+      // Reactivate charts on new view container display
+      if (tabId === 'analytics') {
+        // Redraw distribution horizontal chart
+        if (sourceDistributionChartInstance) {
+          sourceDistributionChartInstance.resize();
+        }
+      }
+    }
+
+    // Settings Profile update
+    function saveUserProfile() {
+      const username = document.getElementById('settingsUsername').value;
+      if (!username.trim()) {
+        showToast("Validation Error", "Username cannot be empty", "danger");
+        return;
+      }
+      document.querySelectorAll('.user-name').forEach(el => el.innerText = username);
+      document.querySelectorAll('.avatar').forEach(el => el.innerText = username.substring(0, 2).toUpperCase());
+      const welcomeMsg = document.getElementById('headerWelcome');
+      if (welcomeMsg) welcomeMsg.innerHTML = `Welcome back, ${username} 👋 &bull; Reputation health score up 8.4% this week`;
+      showToast("Settings Saved", "Profile display settings updated successfully.", "success");
+    }
+
+    // Settings Theme switcher
+    function changeTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      localStorage.setItem('reviewiq-theme', themeName);
+      
+      document.querySelectorAll('.theme-option').forEach(el => {
+        el.classList.remove('active-theme');
+      });
+      const selectedOption = document.getElementById(`theme-${themeName}`);
+      if (selectedOption) selectedOption.classList.add('active-theme');
+
+      showToast("Theme Updated", `Switching workspace palette to ${themeName}.`, "success");
+    }
+
+    // API Key Generation & Revocation
+    function generateApiKey() {
+      const label = prompt("Enter a label for this API Token:", "Integration Key");
+      if (!label) return;
+      const tbody = document.getElementById('apiKeysTableBody');
+      const randomKey = Math.random().toString(36).substring(2, 6) + "••••" + Math.random().toString(36).substring(2, 6);
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td>${label}</td>
+        <td style="font-family: monospace;">sk_live_${randomKey}</td>
+        <td><span class="badge success">active</span></td>
+        <td><a href="#" style="color: var(--color-danger); text-decoration: none;" onclick="revokeApiKey(this, '${label}')">Revoke</a></td>
+      `;
+      tbody.appendChild(newRow);
+      showToast("API Key Generated", `Token "${label}" created successfully.`, "success");
+    }
+    
+    function revokeApiKey(element, label) {
+      if (confirm(`Are you sure you want to revoke "${label}"?`)) {
+        element.closest('tr').remove();
+        showToast("Key Revoked", `API key "${label}" has been deactivated.`, "warning");
+      }
+    }
+
+    // Webhooks Testing
+    function sendTestWebhook() {
+      const url = document.getElementById('webhookUrlInput').value;
+      if (!url.trim()) {
+        showToast("Validation Error", "Please input a webhook endpoint URL.", "danger");
+        return;
+      }
+      const btn = document.getElementById('webhookTestBtn');
+      btn.disabled = true;
+      btn.innerText = "Dispatching...";
+      
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerText = "Test Send";
+        showToast("Webhook Sent!", `Mock reviews alert payload dispatched successfully to: ${url}`, "success");
+      }, 1200);
+    }
+
+    // ----------------------------------------------------
+    // 5. EVENT LISTENERS & INITIALIZATION
+    // ----------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Apply theme customizer value from memory
+      const savedTheme = localStorage.getItem('reviewiq-theme') || 'indigo';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      document.querySelectorAll('.theme-option').forEach(el => el.classList.remove('active-theme'));
+      const activeOption = document.getElementById(`theme-${savedTheme}`);
+      if (activeOption) activeOption.classList.add('active-theme');
+
+      // Initialize charts
+      initCharts();
+      
+      // Update DOM values initial
+      updateDashboardData();
+      renderNotifications();
+      renderReviewsTable();
+      renderActivityTimeline();
+
+      // Setup list of AI Insights on Insights tab too
+      const listContainer2 = document.getElementById('aiInsightsList2');
+      if (listContainer2) {
+        listContainer2.innerHTML = document.getElementById('aiInsightsList').innerHTML;
+      }
+
+      // Notification Center toggle dropdown
+      const notifBtn = document.getElementById('notificationBtn');
+      const notifDropdown = document.getElementById('notificationDropdown');
+      
+      if (notifBtn && notifDropdown) {
+        notifBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          notifDropdown.classList.toggle('active');
+        });
+        document.addEventListener('click', () => {
+          notifDropdown.classList.remove('active');
+        });
+      }
+
+      // Clear notifications
+      const clearBtn = document.getElementById('clearAllNotifications');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.notifications = [];
+          renderNotifications();
+          updateDashboardData();
+          showToast("Inbox Cleared", "All notifications marked as read.", "success");
+        });
+      }
+
+      // Search and Filter updates
+      document.getElementById('tableSearch').addEventListener('input', renderReviewsTable);
+      document.getElementById('filterRating').addEventListener('change', renderReviewsTable);
+      document.getElementById('filterSentiment').addEventListener('change', renderReviewsTable);
+      document.getElementById('filterChannel').addEventListener('change', renderReviewsTable);
+      document.getElementById('filterStatus').addEventListener('change', renderReviewsTable);
+
+      // Global search linkage to table reviews search
+      document.getElementById('globalSearch').addEventListener('input', (e) => {
+        document.getElementById('tableSearch').value = e.target.value;
+        renderReviewsTable();
+        if (e.target.value.length > 2) {
+          switchView('reviews', 'Customer Reviews Explorer');
+          document.getElementById('tableSearch').scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      // AI Summary regeneration
+      const regenBtn = document.getElementById('regenerateAiBtn');
+      if (regenBtn) regenBtn.addEventListener('click', regenerateAiSummary);
+
+      // Simulation btn click
+      const simBtn = document.getElementById('simulateNewReviewBtn');
+      if (simBtn) simBtn.addEventListener('click', simulateNewReview);
+
+      // Modal buttons
+      document.getElementById('closeReplyModalBtn').addEventListener('click', closeReplyModal);
+      document.getElementById('modalCancelBtn').addEventListener('click', closeReplyModal);
+      document.getElementById('modalSendBtn').addEventListener('click', sendAiReply);
+      
+      const modalRegenBtn = document.getElementById('modalRegenerateReplyBtn');
+      if (modalRegenBtn) {
+        modalRegenBtn.addEventListener('click', () => {
+          if (state.currentReplyReviewId) {
+            openReplyModal(state.currentReplyReviewId);
+          }
+        });
+      }
+
+      // Mobile Hamburger Drawer Toggle
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      
+      if (menuToggle && sidebar) {
+        menuToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sidebar.classList.toggle('mobile-open');
+        });
+
+        // Close sidebar drawer if clicked outside on mobile
+        document.addEventListener('click', (e) => {
+          if (window.innerWidth <= 768) {
+            if (!sidebar.contains(e.target) && e.target !== menuToggle) {
+              sidebar.classList.remove('mobile-open');
+            }
+          }
+        });
+      }
+
+      // Explicit close button inside sidebar drawer
+      const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+      if (sidebarCloseBtn && sidebar) {
+        sidebarCloseBtn.addEventListener('click', () => {
+          sidebar.classList.remove('mobile-open');
+        });
+      }
+
+      // Navigation menu item clicking and SPA view routing
+      const navItems = document.querySelectorAll('.nav-item');
+      navItems.forEach(item => {
+        item.addEventListener('click', function() {
+          const tab = this.getAttribute('data-nav');
+          const title = this.querySelector('span').innerText;
+          
+          switchView(tab, title);
+          
+          if (window.innerWidth <= 768 && sidebar) {
+            sidebar.classList.remove('mobile-open');
+          }
+        });
+      });
+
+      // Trigger standard Lucide initial build
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
